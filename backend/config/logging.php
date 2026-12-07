@@ -51,6 +51,13 @@ return [
     */
 
     'channels' => [
+        // Local-only mail transport output (MAIL_MAILER=log), kept apart from the app log.
+        'mail' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/mail.log'),
+            'level' => 'debug',
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => ['single'],

@@ -46,7 +46,19 @@ class RouteServiceProvider extends ServiceProvider
     protected function configureRateLimiting()
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(240)->by($request->bearerToken() ? sha1($request->bearerToken()) : $request->ip());
+        });
+
+        RateLimiter::for('public', function (Request $request) {
+            return Limit::perMinute(config('warrantyloop.public_rate_per_minute'))->by($request->ip());
+        });
+
+        RateLimiter::for('buyer-auth', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('staff-login', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
         });
     }
 }

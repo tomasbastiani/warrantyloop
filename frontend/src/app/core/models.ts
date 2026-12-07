@@ -1,0 +1,97 @@
+export type StaffRole = 'owner' | 'support' | 'technician';
+
+export interface Brand {
+  id?: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  primary_color: string;
+  support_email: string | null;
+  support_phone: string | null;
+  website: string | null;
+  warranty_terms_text: string | null;
+  privacy_text: string | null;
+  marketing_consent_text: string | null;
+  require_receipt: boolean;
+  extension_offer_text: string | null;
+  extension_offer_url: string | null;
+  alert_settings?: { expiry_days: number[] };
+  registration_window_days?: number;
+  auto_approve?: boolean;
+  points_per_registration?: number;
+  points_expiry_months?: number;
+}
+
+export interface StaffUser {
+  id: number;
+  name: string;
+  email: string;
+  role: StaffRole;
+  service_center_id: number | null;
+  service_center?: { id: number; name: string } | null;
+  is_active?: boolean;
+}
+
+export interface Buyer {
+  id: number;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  province: string | null;
+  city: string | null;
+  privacy_consent_at: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+}
+
+export interface ServiceCenter {
+  id: number;
+  name: string;
+  address: string | null;
+  city: string | null;
+  province: string | null;
+  phone: string | null;
+  email: string | null;
+  is_active: boolean;
+  technicians_count?: number;
+}
+
+export interface ProblemCategory {
+  id: number;
+  label: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface ProductModel {
+  id: number;
+  sku: string;
+  name: string;
+  category: string | null;
+  image_url: string | null;
+  description: string | null;
+  warranty_months: number;
+  launch_date?: string | null;
+  serial_validation: 'none' | 'pattern' | 'list';
+  serial_pattern?: string | null;
+  serial_hint: string | null;
+  public_token: string;
+  is_registrable?: boolean;
+  is_active?: boolean;
+  serial_numbers_count?: number;
+  warranties_count?: number;
+}
+
+export interface Paginated<T> {
+  data: T[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export const PROVINCES = [
+  'Buenos Aires', 'Ciudad Autónoma de Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes',
+  'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro',
+  'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
+];
