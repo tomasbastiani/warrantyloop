@@ -1,10 +1,10 @@
 # WarrantyLoop
 
-MVP para marcas: registro de productos y garantías, reclamos con service técnico, avisos de vencimiento y recalls dirigidos.
+MVP para marcas: registro de productos y garantías, reclamos con service técnico, avisos de vencimiento, recalls dirigidos y fidelización con puntos.
 Tiene dos partes en una sola app Angular:
 
-- **App del comprador** (`/`): PWA mobile-first. Registra productos escaneando el QR de la caja, ve sus garantías, hace reclamos con fotos y recibe avisos.
-- **Panel de la marca** (`/admin`): modelos y series, QR, cola de revisión, compradores, reclamos, recalls y dashboard.
+- **App del comprador** (`/`): PWA mobile-first. Registra productos escaneando el QR de la caja, ve sus garantías, hace reclamos con fotos, recibe avisos y canjea puntos por extensiones de garantía.
+- **Panel de la marca** (`/admin`): modelos y series, QR, cola de revisión, compradores, reclamos, recalls, recompensas y dashboard.
 
 La especificación completa está en [`SPEC.md`](SPEC.md) y las reglas de trabajo en [`CLAUDE.md`](CLAUDE.md).
 
@@ -105,7 +105,7 @@ Datos 100 % ficticios. Contraseñas solo para uso local.
 | `tecnico.caba@demo.test` | `password` | Técnico, Service CABA |
 | `owner@electro.test` | `password` | Dueño de "Electro Ejemplo" (segunda marca, para ver el aislamiento) |
 
-**Comprador demo:** entrar en http://localhost:4200/ingresar con `comprador@example.com`. Con `OTP_DEV_ECHO=true` el código aparece en pantalla (y también queda en `storage/logs/mail.log`). Tiene 3 garantías (una por vencer), un reclamo en reparación y un aviso de seguridad pendiente de confirmar.
+**Comprador demo:** entrar en http://localhost:4200/ingresar con `comprador@example.com`. Con `OTP_DEV_ECHO=true` el código aparece en pantalla (y también queda en `storage/logs/mail.log`). Tiene 3 garantías (una por vencer), un reclamo en reparación, un aviso de seguridad pendiente de confirmar y 300 puntos para canjear en **Puntos**.
 
 Los demás compradores (`*.N@example.com`) también pueden entrar con su mail.
 
@@ -130,6 +130,14 @@ También hay una entrada sin QR: `http://localhost:4200/b/fuego-austral` (elegir
 5. Si Windows pregunta, permitir Node en el firewall para redes privadas.
 
 **Instalable / sin conexión:** el service worker solo se activa en un build de producción (`npx ng build`) y en un origen seguro (HTTPS o `localhost`). Por IP de la red local el navegador lo bloquea; para probar la instalación en el celular sirve servir `frontend/dist/frontend/browser` detrás de un túnel HTTPS, o en Chrome Android habilitar `chrome://flags/#unsafely-treat-insecure-origin-as-secure` con la URL de la PC. En `localhost` (PC) se puede instalar directamente desde Chrome.
+
+## Fidelización (etapa 9)
+
+- Cada registro aprobado suma `points_per_registration` puntos (configurable por marca en **Configuración**, 100 por defecto), una sola vez por garantía, y vencen a los `points_expiry_months` meses (12 por defecto; 0 = no vencen).
+- El libro de puntos (`points_ledger`) es inmutable: el saldo es siempre la suma de los movimientos (registro, canje, vencimiento). Los vencimientos se escriben como movimientos propios en el job diario.
+- El dueño de la marca define recompensas en **Panel → Recompensas** (extensión de N meses por X puntos, opcionalmente solo para ciertas categorías).
+- El comprador canjea desde **Puntos**: elige la recompensa y la garantía vigente, confirma, y la extensión se aplica al instante (la nueva fecha de fin se recalcula con `WarrantyDateCalculator`).
+- El mail de aviso de vencimiento agrega una línea con el saldo y la recompensa que le alcanza, si hay alguna.
 
 ## Estructura
 
@@ -166,6 +174,11 @@ Diferencias o precisiones respecto de `SPEC.md`:
 18. **Gráficos del dashboard**: barras simples en HTML/CSS de un solo color, con tooltip y vista de tabla, sin librería de gráficos.
 19. **Traducciones**: se agregaron los mensajes de validación en español (`backend/lang/es`).
 20. **Imágenes de demo**: generadas con GD al sembrar (ilustraciones genéricas, tickets marcados "TICKET DE EJEMPLO" y fotos abstractas "Foto de ejemplo"); el seeder tarda 1-2 minutos por eso.
+21. **Columnas de fecha obligatorias como `dateTime`**: en MariaDB una columna `timestamp NOT NULL` recibe un `ON UPDATE CURRENT_TIMESTAMP` implícito, que reescribía `expires_at` del código de ingreso al sumar un intento fallido (y lo daba por vencido). Se pasaron a `dateTime` y un test (`MigrationSchemaTest`) impide volver a declarar `timestamp` obligatorios.
+22. **Vencimiento de puntos FIFO**: los canjes consumen primero los créditos que vencen antes; vence solo la parte no consumida de cada crédito.
+23. **Canje con bloqueo**: el canje corre en una transacción con `lockForUpdate` sobre el comprador, así dos canjes simultáneos no pueden gastar los mismos puntos. Queda registrado en `redemptions` y como extensión de garantía con origen "puntos".
+24. **Recompensas con canjes no se borran**: se desactivan, para conservar el historial.
+25. **Puntos sin mail**: sumar puntos deja un mensaje en la bandeja pero no manda mail (para no duplicar el mail de "garantía registrada").
 
 ## Pendientes
 

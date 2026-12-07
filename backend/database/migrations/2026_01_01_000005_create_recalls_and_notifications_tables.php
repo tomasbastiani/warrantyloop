@@ -51,7 +51,7 @@ return new class extends Migration
             $table->foreignId('warranty_id')->constrained()->cascadeOnDelete();
             $table->string('type', 20);
             $table->integer('offset_days');
-            $table->timestamp('sent_at');
+            $table->dateTime('sent_at'); // dateTime: MariaDB adds ON UPDATE to a NOT NULL timestamp
             $table->timestamps();
             $table->unique(['warranty_id', 'type', 'offset_days']);
         });

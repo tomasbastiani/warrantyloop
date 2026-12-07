@@ -40,6 +40,9 @@ Route::prefix('v1')->group(function () {
             Route::post('claims/{id}/messages', [Buyer\ClaimController::class, 'message'])->whereNumber('id');
             Route::get('claims/{id}/attachments/{attachmentId}', [Buyer\ClaimController::class, 'attachment'])->whereNumber(['id', 'attachmentId']);
             Route::get('inbox', [Buyer\InboxController::class, 'index']);
+            Route::get('points', [Buyer\PointsController::class, 'points']);
+            Route::get('rewards', [Buyer\PointsController::class, 'rewards']);
+            Route::post('redemptions', [Buyer\PointsController::class, 'redeem']);
             Route::post('inbox/read-all', [Buyer\InboxController::class, 'readAll']);
             Route::post('inbox/{id}/read', [Buyer\InboxController::class, 'read'])->whereNumber('id');
             Route::get('recall-notices/pending-safety', [Buyer\InboxController::class, 'pendingSafety']);
@@ -101,6 +104,10 @@ Route::prefix('v1')->group(function () {
     // Recalls: only the owner creates, publishes, closes and marks notices resolved.
     Route::middleware('staff:owner')->group(function () {
         Route::get('buyers/export', [Staff\BuyerController::class, 'export']);
+        Route::get('rewards', [Staff\RewardController::class, 'index']);
+        Route::post('rewards', [Staff\RewardController::class, 'store']);
+        Route::put('rewards/{reward}', [Staff\RewardController::class, 'update']);
+        Route::delete('rewards/{reward}', [Staff\RewardController::class, 'destroy']);
         Route::post('recalls', [Staff\RecallController::class, 'store']);
         Route::put('recalls/{recall}', [Staff\RecallController::class, 'update']);
         Route::delete('recalls/{recall}', [Staff\RecallController::class, 'destroy']);

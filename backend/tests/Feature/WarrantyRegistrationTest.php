@@ -191,7 +191,7 @@ class WarrantyRegistrationTest extends TestCase
 
         $this->postJson("/api/v1/warranties/{$w2->id}/reject", [], $h)->assertStatus(422)->assertJsonValidationErrors('reason');
         $this->postJson("/api/v1/warranties/{$w2->id}/reject", ['reason' => 'El ticket no es legible'], $h)->assertOk()->assertJsonPath('data.status', 'rejected');
-        $this->assertSame(1, $this->buyer->inbox()->count());
+        $this->assertSame(1, $this->buyer->inbox()->where('type', '!=', 'points')->count());
         $this->assertTrue(UsageEvent::where('type', 'WARRANTY_REJECTED')->exists());
     }
 

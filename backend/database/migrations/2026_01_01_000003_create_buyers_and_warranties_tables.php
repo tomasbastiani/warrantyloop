@@ -30,7 +30,7 @@ return new class extends Migration
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
             $table->string('email')->index();
             $table->string('code_hash');
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at'); // dateTime: MariaDB adds ON UPDATE to a NOT NULL timestamp
             $table->unsignedTinyInteger('attempts')->default(0);
             $table->timestamp('used_at')->nullable();
             $table->string('ip_hash', 64)->nullable()->index();

@@ -17,6 +17,7 @@ export const BUYER_ROUTES: Routes = [
       { path: 'reclamos/nuevo', canActivate: [buyerGuard], loadComponent: () => import('./pages/claim-new.page').then((m) => m.ClaimNewPage) },
       { path: 'reclamos/:id', canActivate: [buyerGuard], loadComponent: () => import('./pages/claim-detail.page').then((m) => m.ClaimDetailPage) },
       { path: 'bandeja', canActivate: [buyerGuard], loadComponent: () => import('./pages/inbox.page').then((m) => m.InboxPage) },
+      { path: 'puntos', canActivate: [buyerGuard], loadComponent: () => import('./pages/points.page').then((m) => m.PointsPage) },
       { path: 'ingresar', loadComponent: () => import('./pages/login.page').then((m) => m.BuyerLoginPage) },
       { path: 'perfil', canActivate: [buyerGuard], loadComponent: () => import('./pages/profile.page').then((m) => m.ProfilePage) },
       { path: '**', loadComponent: () => import('./pages/not-found.page').then((m) => m.NotFoundPage) },

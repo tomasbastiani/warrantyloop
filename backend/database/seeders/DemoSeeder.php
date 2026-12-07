@@ -10,10 +10,12 @@ use App\Models\Claim;
 use App\Models\ClaimAttachment;
 use App\Models\ClaimMessage;
 use App\Models\ClaimStatusHistory;
+use App\Models\PointsLedgerEntry;
 use App\Models\ProblemCategory;
 use App\Models\ProductModel;
 use App\Models\Recall;
 use App\Models\RecallNotice;
+use App\Models\Reward;
 use App\Models\SerialNumber;
 use App\Models\ServiceCenter;
 use App\Models\StaffUser;
@@ -21,6 +23,7 @@ use App\Models\UsageEvent;
 use App\Models\Warranty;
 use App\Models\WarrantyExtension;
 use App\Services\BrandProvisioner;
+use App\Services\PointsLedger;
 use App\Services\RecallService;
 use App\Services\WarrantyDateCalculator;
 use Illuminate\Database\Seeder;
@@ -93,6 +96,7 @@ class DemoSeeder extends Seeder
         $demo = $this->demoBuyer($brand, $models, $recallBatch);
         $this->claims($brand, $warranties, $centers, $support, ['Córdoba' => $techCba, 'CABA' => $techCaba], $demo);
         $this->recalls($brand, $models, $recallBatch, $demo);
+        $this->loyalty($brand);
 
         // Second brand to check isolation.
         ['brand' => $other] = $provisioner->create([
@@ -512,6 +516,29 @@ class DemoSeeder extends Seeder
             'instructions' => 'Pedí una manguera de reemplazo sin costo en el service más cercano.',
             'criteria' => ['product_model_ids' => [$models['HL1600']->id]], 'status' => 'draft',
         ]);
+    }
+
+    /** Stage 9: rewards and registration points (credited at registration time, with past expirations applied). */
+    private function loyalty(Brand $brand): void
+    {
+        Reward::create(['brand_id' => $brand->id, 'name' => 'Extensión de garantía 3 meses', 'type' => 'warranty_extension', 'months' => 3, 'points_cost' => 150, 'is_active' => true]);
+        Reward::create(['brand_id' => $brand->id, 'name' => 'Extensión de garantía 6 meses', 'type' => 'warranty_extension', 'months' => 6, 'points_cost' => 250, 'is_active' => true]);
+        Reward::create(['brand_id' => $brand->id, 'name' => 'Extensión 12 meses para inalámbricos', 'type' => 'warranty_extension', 'months' => 12, 'points_cost' => 400,
+            'applicable_categories' => ['Inalámbricos'], 'is_active' => true]);
+
+        $points = (int) $brand->points_per_registration;
+        $months = (int) $brand->points_expiry_months;
+        $rows = Warranty::withoutGlobalScopes()->where('brand_id', $brand->id)->whereIn('status', ['active', 'expired'])->get(['id', 'buyer_id', 'registered_at'])
+            ->map(fn ($w) => [
+                'brand_id' => $brand->id, 'buyer_id' => $w->buyer_id, 'delta' => $points, 'reason' => 'registration',
+                'reference_type' => 'warranty', 'reference_id' => $w->id,
+                'expires_at' => $months > 0 ? Carbon::parse($w->registered_at)->addMonthsNoOverflow($months)->endOfDay() : null,
+                'created_at' => $w->registered_at, 'updated_at' => $w->registered_at,
+            ])->all();
+        foreach (array_chunk($rows, 200) as $chunk) {
+            PointsLedgerEntry::insert($chunk);
+        }
+        app(PointsLedger::class)->expireAll();
     }
 
     private function otherBrand(Brand $brand): void

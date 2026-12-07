@@ -24,6 +24,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'modelos/:id', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/model-edit.page').then((m) => m.ModelEditPage), title: 'Modelo' },
       { path: 'usuarios', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/staff-users.page').then((m) => m.StaffUsersPage), title: 'Usuarios' },
       { path: 'service', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/service-centers.page').then((m) => m.ServiceCentersPage), title: 'Service técnicos' },
+      { path: 'recompensas', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/rewards.page').then((m) => m.RewardsPage), title: 'Recompensas' },
       { path: 'configuracion', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage), title: 'Configuración' },
     ],
   },
