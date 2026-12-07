@@ -9,15 +9,13 @@ import { API } from '../../core/config';
 import { apiErrorMessage } from '../../core/errors';
 import { WARRANTY_STATUS, Warranty } from '../../core/models';
 import { DmyPipe } from '../../shared/pipes';
-import { SafetyBannerComponent } from '../safety-banner.component';
 
 @Component({
   selector: 'app-warranties',
   standalone: true,
-  imports: [RouterLink, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, DmyPipe, SafetyBannerComponent],
+  imports: [RouterLink, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, DmyPipe],
   template: `
     <div class="page-narrow">
-      <app-safety-banner />
       <div class="row">
         <h1 class="page-title">Mis garantías</h1>
         <span class="spacer"></span>

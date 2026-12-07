@@ -13,4 +13,10 @@ class Hooks
     {
         // Loyalty (stage 9) plugs in here.
     }
+
+    /** @return string[] extra mail paragraphs for an expiry reminder */
+    public function expiryReminderExtras(Warranty $warranty): array
+    {
+        return [];
+    }
 }

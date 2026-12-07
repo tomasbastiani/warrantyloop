@@ -8,5 +8,5 @@ class SentAlert extends Model
 {
     protected $fillable = ['warranty_id', 'type', 'offset_days', 'sent_at'];
 
-    protected $casts = ['sent_at' => 'datetime'];
+    protected $casts = ['warranty_id' => 'integer', 'offset_days' => 'integer', 'sent_at' => 'datetime'];
 }

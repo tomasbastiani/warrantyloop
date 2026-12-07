@@ -23,6 +23,7 @@ class BuyerNotifier
         array $mailExtra = [],
         ?string $actionText = null,
         bool $mail = true,
+        bool $queueMail = true,
     ): void {
         if ($buyer->isAnonymized()) {
             return;
@@ -41,13 +42,15 @@ class BuyerNotifier
         if ($mail) {
             $brand = Brand::find($buyer->brand_id);
             $url = $link ? rtrim(config('warrantyloop.frontend_url'), '/').$link : null;
-            Mail::to($buyer->email)->queue(new BrandMessageMail(
+            $message = new BrandMessageMail(
                 $brand,
                 $title,
                 array_values(array_filter(array_merge([$body], $mailExtra))),
                 $url ? ($actionText ?? 'Ver en la app') : null,
                 $url,
-            ));
+            );
+            // Inside a queued batch job the mail is sent right away (the job is already async).
+            $queueMail ? Mail::to($buyer->email)->queue($message) : Mail::to($buyer->email)->send($message);
         }
     }
 }

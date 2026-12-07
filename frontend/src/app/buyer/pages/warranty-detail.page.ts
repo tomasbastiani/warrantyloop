@@ -148,7 +148,7 @@ export class WarrantyDetailPage implements OnChanges, OnDestroy {
   }
 
   ack(noticeId: number): void {
-    this.http.post(`${API}/buyer/recall-notices/${noticeId}/acknowledge`, {}).subscribe({ next: () => this.load(), error: (e) => this.notify.error(e) });
+    this.http.post(`${API}/buyer/recall-notices/${noticeId}/acknowledge`, {}).subscribe({ next: () => { this.load(); window.dispatchEvent(new Event('wl:recall-ack')); }, error: (e) => this.notify.error(e) });
   }
 
   problem(): void {

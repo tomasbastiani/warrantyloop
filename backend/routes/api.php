@@ -37,6 +37,11 @@ Route::prefix('v1')->group(function () {
             Route::get('claims/{id}', [Buyer\ClaimController::class, 'show'])->whereNumber('id');
             Route::post('claims/{id}/messages', [Buyer\ClaimController::class, 'message'])->whereNumber('id');
             Route::get('claims/{id}/attachments/{attachmentId}', [Buyer\ClaimController::class, 'attachment'])->whereNumber(['id', 'attachmentId']);
+            Route::get('inbox', [Buyer\InboxController::class, 'index']);
+            Route::post('inbox/read-all', [Buyer\InboxController::class, 'readAll']);
+            Route::post('inbox/{id}/read', [Buyer\InboxController::class, 'read'])->whereNumber('id');
+            Route::get('recall-notices/pending-safety', [Buyer\InboxController::class, 'pendingSafety']);
+            Route::post('recall-notices/{id}/acknowledge', [Buyer\InboxController::class, 'acknowledge'])->whereNumber('id');
         });
     });
 
@@ -81,6 +86,21 @@ Route::prefix('v1')->group(function () {
         Route::post('warranties/{warranty}/approve', [Staff\WarrantyController::class, 'approve']);
         Route::post('warranties/{warranty}/reject', [Staff\WarrantyController::class, 'reject']);
         Route::post('warranties/{warranty}/void', [Staff\WarrantyController::class, 'void']);
+        Route::post('warranties/{warranty}/extensions', [Staff\WarrantyController::class, 'addExtension']);
+        Route::get('recalls', [Staff\RecallController::class, 'index']);
+        Route::get('recalls/{recall}', [Staff\RecallController::class, 'show']);
+        Route::get('recalls/{recall}/preview', [Staff\RecallController::class, 'preview']);
+        Route::get('recalls/{recall}/notices', [Staff\RecallController::class, 'notices']);
+    });
+
+    // Recalls: only the owner creates, publishes, closes and marks notices resolved.
+    Route::middleware('staff:owner')->group(function () {
+        Route::post('recalls', [Staff\RecallController::class, 'store']);
+        Route::put('recalls/{recall}', [Staff\RecallController::class, 'update']);
+        Route::delete('recalls/{recall}', [Staff\RecallController::class, 'destroy']);
+        Route::post('recalls/{recall}/publish', [Staff\RecallController::class, 'publish']);
+        Route::post('recalls/{recall}/close', [Staff\RecallController::class, 'close']);
+        Route::patch('recall-notices/{id}', [Staff\RecallController::class, 'updateNotice'])->whereNumber('id');
     });
 
     // Lists that support and technicians also need (read-only).

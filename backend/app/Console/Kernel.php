@@ -14,7 +14,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Without the scheduler there are no expiry reminders nor expirations.
+        $schedule->command('warranties:daily')->dailyAt('08:00')->timezone(config('app.timezone'))->withoutOverlapping();
     }
 
     /**

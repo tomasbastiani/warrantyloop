@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WarrantyResource;
 use App\Models\Warranty;
+use App\Models\WarrantyExtension;
 use App\Services\WarrantyRegistrar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -73,6 +74,18 @@ class WarrantyController extends Controller
         $data = $request->validate(['reason' => 'nullable|string|max:500']);
 
         return $this->show($this->registrar->void($warranty, $request->user(), $data['reason'] ?? null));
+    }
+
+    public function addExtension(Request $request, Warranty $warranty): WarrantyResource
+    {
+        $data = $request->validate([
+            'months' => 'required|integer|min:1|max:120',
+            'source' => 'required|in:'.implode(',', WarrantyExtension::SOURCES),
+            'reference' => 'nullable|string|max:120',
+            'notes' => 'nullable|string|max:1000',
+        ], [], ['months' => 'meses', 'source' => 'origen']);
+
+        return $this->show($this->registrar->addExtension($warranty, (int) $data['months'], $data['source'], $request->user(), $data['reference'] ?? null, $data['notes'] ?? null));
     }
 
     public function receipt(Warranty $warranty)

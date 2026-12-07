@@ -190,6 +190,45 @@ class WarrantyRegistrar
         return $warranty;
     }
 
+    /**
+     * Adds months to a warranty and recomputes warranty_end. An expired
+     * warranty whose new end is today or later becomes active again.
+     */
+    public function addExtension(Warranty $warranty, int $months, string $source, ?StaffUser $actor = null, ?string $reference = null, ?string $notes = null): Warranty
+    {
+        if (! in_array($warranty->status, [Warranty::STATUS_ACTIVE, Warranty::STATUS_EXPIRED], true)) {
+            throw new DomainException('Solo se pueden extender garantías activas o vencidas.');
+        }
+        if ($months < 1) {
+            throw new DomainException('La extensión debe ser de al menos 1 mes.');
+        }
+        try {
+            DB::transaction(function () use ($warranty, $months, $source, $actor, $reference, $notes) {
+                $warranty->extensions()->create([
+                    'months' => $months, 'source' => $source, 'reference' => $reference,
+                    'created_by' => $actor?->id, 'notes' => $notes,
+                ]);
+                $this->dates->apply($warranty);
+                if ($warranty->status === Warranty::STATUS_EXPIRED && $warranty->warranty_end->gte(Carbon::today())) {
+                    $warranty->status = Warranty::STATUS_ACTIVE;
+                }
+                $warranty->save();
+            });
+        } catch (QueryException $e) {
+            throw new DomainException('Ya hay otra garantía vigente para este número de serie.');
+        }
+
+        $model = ProductModel::withoutGlobalScopes()->find($warranty->product_model_id);
+        $buyer = Buyer::withoutGlobalScopes()->find($warranty->buyer_id);
+        if ($buyer && $model) {
+            $this->notifier->notify($buyer, null, 'Extendimos tu garantía',
+                "La garantía de tu {$model->name} (serie {$warranty->serial}) ahora vence el ".$warranty->warranty_end->format('d/m/Y').'.',
+                "/garantias/{$warranty->id}");
+        }
+
+        return $warranty;
+    }
+
     public function void(Warranty $warranty, StaffUser $actor, ?string $reason = null): Warranty
     {
         if (! in_array($warranty->status, [Warranty::STATUS_ACTIVE, Warranty::STATUS_PENDING, Warranty::STATUS_EXPIRED], true)) {

@@ -5,11 +5,12 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BuyerAuthService } from '../core/buyer-auth.service';
 import { BrandThemeService } from './brand-theme.service';
+import { SafetyBannerComponent } from './safety-banner.component';
 
 @Component({
   selector: 'app-buyer-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule, SafetyBannerComponent],
   template: `
     <mat-toolbar class="top">
       <a [routerLink]="auth.isLoggedIn() ? '/garantias' : '/'" class="brand-link">
@@ -26,6 +27,7 @@ import { BrandThemeService } from './brand-theme.service';
         <a mat-button routerLink="/ingresar" class="on-brand">Ingresar</a>
       }
     </mat-toolbar>
+    @if (auth.isLoggedIn()) { <app-safety-banner /> }
     <main class="content" [class.with-nav]="auth.isLoggedIn()">
       <router-outlet />
     </main>
