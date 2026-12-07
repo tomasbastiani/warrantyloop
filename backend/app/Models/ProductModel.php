@@ -25,7 +25,7 @@ class ProductModel extends Model
         'is_registrable', 'is_active',
     ];
 
-    protected $casts = [
+    protected $casts = ['brand_id' => 'integer',
         'launch_date' => 'date:Y-m-d',
         'is_registrable' => 'boolean',
         'is_active' => 'boolean',

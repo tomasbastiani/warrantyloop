@@ -11,7 +11,7 @@ class WarrantyExtension extends Model
 
     protected $fillable = ['warranty_id', 'months', 'source', 'reference', 'created_by', 'notes'];
 
-    protected $casts = ['months' => 'integer'];
+    protected $casts = ['warranty_id' => 'integer', 'created_by' => 'integer', 'months' => 'integer'];
 
     public function warranty(): BelongsTo
     {

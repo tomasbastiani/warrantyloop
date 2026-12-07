@@ -9,6 +9,8 @@ class Redemption extends Model
 {
     protected $fillable = ['buyer_id', 'reward_id', 'warranty_id', 'points', 'warranty_extension_id'];
 
+    protected $casts = ['buyer_id' => 'integer', 'reward_id' => 'integer', 'warranty_id' => 'integer', 'points' => 'integer', 'warranty_extension_id' => 'integer'];
+
     public function reward(): BelongsTo
     {
         return $this->belongsTo(Reward::class);

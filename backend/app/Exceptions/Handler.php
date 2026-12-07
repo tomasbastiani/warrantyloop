@@ -22,7 +22,8 @@ class Handler extends ExceptionHandler
      * @var array<int, class-string<\Throwable>>
      */
     protected $dontReport = [
-        //
+        // Business-rule errors are expected and shown to the user: not logged.
+        DomainException::class,
     ];
 
     /**
@@ -31,6 +32,8 @@ class Handler extends ExceptionHandler
      * @var array<int, string>
      */
     protected $dontFlash = [
+        'code',
+        'email',
         'current_password',
         'password',
         'password_confirmation',

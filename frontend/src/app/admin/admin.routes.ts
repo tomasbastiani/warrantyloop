@@ -9,6 +9,9 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home.page').then((m) => m.AdminHomePage) },
+      { path: 'revision', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/review-queue.page').then((m) => m.ReviewQueuePage), title: 'Cola de revisión' },
+      { path: 'garantias', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/warranties.page').then((m) => m.AdminWarrantiesPage), title: 'Garantías' },
+      { path: 'garantias/:id', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/warranty-detail.page').then((m) => m.AdminWarrantyDetailPage), title: 'Garantía' },
       { path: 'modelos', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/models.page').then((m) => m.ModelsPage), title: 'Modelos' },
       { path: 'modelos/importaciones', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/serial-imports.page').then((m) => m.SerialImportsPage), title: 'Importar series' },
       { path: 'modelos/:id', canActivate: [roleGuard('owner')], loadComponent: () => import('./pages/model-edit.page').then((m) => m.ModelEditPage), title: 'Modelo' },

@@ -12,7 +12,7 @@ class SerialImport extends Model
 
     protected $fillable = ['brand_id', 'user_id', 'file_path', 'status', 'rows_total', 'rows_ok', 'rows_error', 'errors'];
 
-    protected $casts = ['errors' => 'array'];
+    protected $casts = ['brand_id' => 'integer', 'user_id' => 'integer', 'rows_total' => 'integer', 'rows_ok' => 'integer', 'rows_error' => 'integer', 'errors' => 'array'];
 
     protected $hidden = ['file_path'];
 

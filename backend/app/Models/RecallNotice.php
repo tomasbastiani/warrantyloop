@@ -9,7 +9,7 @@ class RecallNotice extends Model
 {
     protected $fillable = ['recall_id', 'warranty_id', 'buyer_id', 'sent_at', 'seen_at', 'acknowledged_at', 'resolved_at'];
 
-    protected $casts = ['sent_at' => 'datetime', 'seen_at' => 'datetime', 'acknowledged_at' => 'datetime', 'resolved_at' => 'datetime'];
+    protected $casts = ['recall_id' => 'integer', 'warranty_id' => 'integer', 'buyer_id' => 'integer', 'sent_at' => 'datetime', 'seen_at' => 'datetime', 'acknowledged_at' => 'datetime', 'resolved_at' => 'datetime'];
 
     public function recall(): BelongsTo
     {

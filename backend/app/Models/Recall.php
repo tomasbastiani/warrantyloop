@@ -14,7 +14,7 @@ class Recall extends Model
 
     protected $fillable = ['brand_id', 'title', 'description', 'instructions', 'severity', 'criteria', 'status', 'published_at', 'closed_at'];
 
-    protected $casts = ['criteria' => 'array', 'published_at' => 'datetime', 'closed_at' => 'datetime'];
+    protected $casts = ['brand_id' => 'integer', 'criteria' => 'array', 'published_at' => 'datetime', 'closed_at' => 'datetime'];
 
     public function notices(): HasMany
     {

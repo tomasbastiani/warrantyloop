@@ -34,7 +34,7 @@ class Claim extends Model
         'first_response_at', 'closed_at',
     ];
 
-    protected $casts = [
+    protected $casts = ['brand_id' => 'integer', 'warranty_id' => 'integer', 'buyer_id' => 'integer', 'problem_category_id' => 'integer', 'service_center_id' => 'integer', 'assigned_user_id' => 'integer',
         'failure_date' => 'date:Y-m-d',
         'in_warranty' => 'boolean',
         'first_response_at' => 'datetime',

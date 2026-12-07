@@ -8,6 +8,11 @@ export const BUYER_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./pages/start.page').then((m) => m.StartPage) },
       { path: 'b/:brandSlug', loadComponent: () => import('./pages/brand-landing.page').then((m) => m.BrandLandingPage) },
+      { path: 'm/:modelToken', loadComponent: () => import('./pages/qr-landing.page').then((m) => m.QrLandingPage) },
+      { path: 'u/:unitToken', loadComponent: () => import('./pages/qr-landing.page').then((m) => m.QrLandingPage) },
+      { path: 'registrar', canActivate: [buyerGuard], loadComponent: () => import('./pages/register.page').then((m) => m.RegisterPage) },
+      { path: 'garantias', canActivate: [buyerGuard], loadComponent: () => import('./pages/warranties.page').then((m) => m.WarrantiesPage) },
+      { path: 'garantias/:id', canActivate: [buyerGuard], loadComponent: () => import('./pages/warranty-detail.page').then((m) => m.WarrantyDetailPage) },
       { path: 'ingresar', loadComponent: () => import('./pages/login.page').then((m) => m.BuyerLoginPage) },
       { path: 'perfil', canActivate: [buyerGuard], loadComponent: () => import('./pages/profile.page').then((m) => m.ProfilePage) },
       { path: '**', loadComponent: () => import('./pages/not-found.page').then((m) => m.NotFoundPage) },

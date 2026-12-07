@@ -10,6 +10,7 @@ import { API } from '../../core/config';
 import { apiErrorMessage } from '../../core/errors';
 import { Brand, ProductModel } from '../../core/models';
 import { BrandThemeService } from '../brand-theme.service';
+import { RegistrationDraft } from '../registration-draft.service';
 
 /** /b/:brandSlug — entry without QR: pick your product. */
 @Component({
@@ -65,6 +66,7 @@ export class BrandLandingPage implements OnChanges {
   private http = inject(HttpClient);
   private theme = inject(BrandThemeService);
   private router = inject(Router);
+  private draft = inject(RegistrationDraft);
   auth = inject(BuyerAuthService);
   brand = signal<Brand | null>(null);
   models = signal<ProductModel[]>([]);
@@ -86,6 +88,12 @@ export class BrandLandingPage implements OnChanges {
   }
 
   choose(m: ProductModel): void {
-    this.router.navigate(['/m', m.public_token]);
+    this.draft.set({ model: m, serial: null, source: 'web' });
+    if (this.auth.isLoggedIn()) {
+      this.router.navigateByUrl('/registrar');
+    } else {
+      this.auth.returnUrl = '/registrar';
+      this.router.navigateByUrl('/ingresar');
+    }
   }
 }

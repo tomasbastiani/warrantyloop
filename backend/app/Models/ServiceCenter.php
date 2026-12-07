@@ -13,7 +13,7 @@ class ServiceCenter extends Model
 
     protected $fillable = ['brand_id', 'name', 'address', 'city', 'province', 'phone', 'email', 'is_active'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = ['brand_id' => 'integer', 'is_active' => 'boolean'];
 
     public function technicians(): HasMany
     {

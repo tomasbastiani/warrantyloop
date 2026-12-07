@@ -17,7 +17,7 @@ class Buyer extends Authenticatable
         'marketing_consent', 'marketing_consent_at', 'last_login_at', 'deleted_requested_at',
     ];
 
-    protected $casts = [
+    protected $casts = ['brand_id' => 'integer',
         'privacy_consent_at' => 'datetime',
         'marketing_consent' => 'boolean',
         'marketing_consent_at' => 'datetime',

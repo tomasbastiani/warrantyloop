@@ -15,7 +15,7 @@ class PointsLedgerEntry extends Model
 
     protected $fillable = ['brand_id', 'buyer_id', 'delta', 'reason', 'reference_type', 'reference_id', 'expires_at'];
 
-    protected $casts = ['delta' => 'integer', 'expires_at' => 'datetime'];
+    protected $casts = ['brand_id' => 'integer', 'buyer_id' => 'integer', 'reference_id' => 'integer', 'delta' => 'integer', 'expires_at' => 'datetime'];
 
     protected static function booted(): void
     {

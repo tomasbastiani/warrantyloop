@@ -24,7 +24,7 @@ class StaffUser extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = ['brand_id' => 'integer', 'service_center_id' => 'integer', 'is_active' => 'boolean'];
 
     public function setPasswordAttribute($value): void
     {

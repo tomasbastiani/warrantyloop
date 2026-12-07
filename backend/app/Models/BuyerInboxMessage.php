@@ -10,5 +10,5 @@ class BuyerInboxMessage extends Model
 
     protected $fillable = ['buyer_id', 'type', 'title', 'body', 'link', 'read_at'];
 
-    protected $casts = ['read_at' => 'datetime'];
+    protected $casts = ['buyer_id' => 'integer', 'read_at' => 'datetime'];
 }

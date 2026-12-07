@@ -27,6 +27,10 @@ Route::prefix('v1')->group(function () {
             Route::post('auth/logout', [Buyer\AuthController::class, 'logout']);
             Route::get('me', [Buyer\ProfileController::class, 'show']);
             Route::put('me', [Buyer\ProfileController::class, 'update']);
+            Route::get('warranties', [Buyer\WarrantyController::class, 'index']);
+            Route::post('warranties', [Buyer\WarrantyController::class, 'store']);
+            Route::get('warranties/{id}', [Buyer\WarrantyController::class, 'show'])->whereNumber('id');
+            Route::get('warranties/{id}/receipt', [Buyer\WarrantyController::class, 'receipt'])->whereNumber('id');
         });
     });
 
@@ -61,6 +65,16 @@ Route::prefix('v1')->group(function () {
         Route::patch('serials/{serial}', [Staff\SerialController::class, 'update']);
 
         Route::apiResource('problem-categories', Staff\ProblemCategoryController::class)->except('index')->parameters(['problem-categories' => 'problemCategory']);
+    });
+
+    // Owner + support
+    Route::middleware('staff:owner,support')->group(function () {
+        Route::get('warranties', [Staff\WarrantyController::class, 'index']);
+        Route::get('warranties/{warranty}', [Staff\WarrantyController::class, 'show']);
+        Route::get('warranties/{warranty}/receipt', [Staff\WarrantyController::class, 'receipt']);
+        Route::post('warranties/{warranty}/approve', [Staff\WarrantyController::class, 'approve']);
+        Route::post('warranties/{warranty}/reject', [Staff\WarrantyController::class, 'reject']);
+        Route::post('warranties/{warranty}/void', [Staff\WarrantyController::class, 'void']);
     });
 
     // Lists that support and technicians also need (read-only).

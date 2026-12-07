@@ -33,7 +33,7 @@ class Warranty extends Model
         'rejection_reason',
     ];
 
-    protected $casts = [
+    protected $casts = ['brand_id' => 'integer', 'buyer_id' => 'integer', 'product_model_id' => 'integer', 'serial_number_id' => 'integer', 'reviewed_by' => 'integer',
         'purchase_date' => 'date:Y-m-d',
         'warranty_start' => 'date:Y-m-d',
         'warranty_end' => 'date:Y-m-d',

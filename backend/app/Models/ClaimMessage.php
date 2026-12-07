@@ -14,6 +14,8 @@ class ClaimMessage extends Model
 
     protected $fillable = ['claim_id', 'author_type', 'author_id', 'body', 'visibility'];
 
+    protected $casts = ['claim_id' => 'integer', 'author_id' => 'integer'];
+
     public function claim(): BelongsTo
     {
         return $this->belongsTo(Claim::class);

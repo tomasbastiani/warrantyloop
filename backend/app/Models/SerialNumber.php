@@ -19,7 +19,7 @@ class SerialNumber extends Model
 
     protected $fillable = ['brand_id', 'product_model_id', 'serial_import_id', 'serial', 'batch', 'manufactured_at', 'unit_token', 'status'];
 
-    protected $casts = ['manufactured_at' => 'date:Y-m-d'];
+    protected $casts = ['brand_id' => 'integer', 'product_model_id' => 'integer', 'serial_import_id' => 'integer', 'manufactured_at' => 'date:Y-m-d'];
 
     public function productModel(): BelongsTo
     {
