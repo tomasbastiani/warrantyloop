@@ -14,6 +14,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         \App\Models\Warranty::class => \App\Policies\WarrantyPolicy::class,
+        \App\Models\Claim::class => \App\Policies\ClaimPolicy::class,
     ];
 
     /**

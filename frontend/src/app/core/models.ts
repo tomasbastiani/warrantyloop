@@ -144,3 +144,40 @@ export const WARRANTY_STATUS: Record<WarrantyStatus, { label: string; css: strin
 export const EXTENSION_SOURCE: Record<string, string | undefined> = {
   goodwill: 'Cortesía', promo: 'Promoción', points: 'Canje de puntos', purchase_external: 'Compra externa',
 };
+
+export interface ClaimMessage {
+  id: number;
+  author_type: 'buyer' | 'staff';
+  author_name: string | null;
+  body: string;
+  visibility: 'public' | 'internal';
+  created_at: string;
+}
+
+export interface Claim {
+  id: number;
+  number: string;
+  status: string;
+  status_label: string;
+  resolution: string | null;
+  description: string;
+  failure_date: string;
+  in_warranty: boolean;
+  created_at: string;
+  updated_at: string;
+  first_response_at: string | null;
+  closed_at: string | null;
+  problem_category: { id: number; label: string } | null;
+  service_center: { id: number; name: string; address: string | null; city: string | null; province: string | null; phone: string | null } | null;
+  assigned_user: { id: number; name: string } | null;
+  warranty: {
+    id: number; serial: string; status: string; purchase_date: string; warranty_start: string; warranty_end: string | null; has_receipt: boolean;
+    product_model: { id: number; sku: string; name: string; image_url: string | null } | null;
+  } | null;
+  buyer: { id: number; name: string | null; email: string; phone: string | null; province: string | null; city: string | null } | null;
+  attachments?: { id: number; mime: string; size: number; uploaded_by_type: string; claim_message_id: number | null; created_at: string }[];
+  messages?: ClaimMessage[];
+  history?: { from_status: string | null; to_status: string; actor_type: string; actor_name: string | null; note: string | null; created_at: string }[];
+  allowed_transitions?: string[];
+  suggested_service_center_id?: number | null;
+}

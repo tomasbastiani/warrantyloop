@@ -31,6 +31,12 @@ Route::prefix('v1')->group(function () {
             Route::post('warranties', [Buyer\WarrantyController::class, 'store']);
             Route::get('warranties/{id}', [Buyer\WarrantyController::class, 'show'])->whereNumber('id');
             Route::get('warranties/{id}/receipt', [Buyer\WarrantyController::class, 'receipt'])->whereNumber('id');
+            Route::get('problem-categories', [Buyer\ClaimController::class, 'categories']);
+            Route::get('claims', [Buyer\ClaimController::class, 'index']);
+            Route::post('claims', [Buyer\ClaimController::class, 'store']);
+            Route::get('claims/{id}', [Buyer\ClaimController::class, 'show'])->whereNumber('id');
+            Route::post('claims/{id}/messages', [Buyer\ClaimController::class, 'message'])->whereNumber('id');
+            Route::get('claims/{id}/attachments/{attachmentId}', [Buyer\ClaimController::class, 'attachment'])->whereNumber(['id', 'attachmentId']);
         });
     });
 
@@ -79,6 +85,16 @@ Route::prefix('v1')->group(function () {
 
     // Lists that support and technicians also need (read-only).
     Route::middleware('staff')->group(function () {
+        // Claims: every role, technicians restricted by ClaimPolicy and query scope.
+        Route::get('claims', [Staff\ClaimController::class, 'index']);
+        Route::get('claims/{claim}', [Staff\ClaimController::class, 'show']);
+        Route::patch('claims/{claim}/status', [Staff\ClaimController::class, 'status']);
+        Route::patch('claims/{claim}/assign', [Staff\ClaimController::class, 'assign']);
+        Route::post('claims/{claim}/messages', [Staff\ClaimController::class, 'message']);
+        Route::post('claims/{claim}/attachments', [Staff\ClaimController::class, 'attachment']);
+        Route::get('claims/{claim}/attachments/{attachmentId}', [Staff\ClaimController::class, 'file'])->whereNumber('attachmentId');
+        Route::get('claims/{claim}/receipt', [Staff\ClaimController::class, 'receipt']);
+        Route::get('technicians', fn () => \App\Models\StaffUser::where('role', 'technician')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'service_center_id']));
         Route::get('service-centers', [Staff\ServiceCenterController::class, 'index']);
         Route::get('problem-categories', [Staff\ProblemCategoryController::class, 'index']);
         Route::get('models', [Staff\ProductModelController::class, 'index']);
