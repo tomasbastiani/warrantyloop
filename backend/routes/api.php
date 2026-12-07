@@ -46,6 +46,20 @@ Route::prefix('v1')->group(function () {
         Route::match(['put', 'post'], 'brand', [Staff\BrandSettingsController::class, 'update']);
         Route::apiResource('staff-users', Staff\StaffUserController::class)->parameters(['staff-users' => 'staffUser']);
         Route::apiResource('service-centers', Staff\ServiceCenterController::class)->except('index')->parameters(['service-centers' => 'serviceCenter']);
+        // Catalog
+        Route::get('models/{model}/qr', [Staff\ProductModelController::class, 'qr']);
+        Route::post('models/{model}/regenerate-token', [Staff\ProductModelController::class, 'regenerateToken']);
+        Route::get('models/{model}/serials', [Staff\ProductModelController::class, 'serials']);
+        Route::post('models/{model}/unit-qr-export', [Staff\ProductModelController::class, 'unitQrExport']);
+        Route::post('models/{model}', [Staff\ProductModelController::class, 'update']); // multipart update
+        Route::apiResource('models', Staff\ProductModelController::class)->except('index');
+        Route::get('serial-imports/template', [Staff\SerialImportController::class, 'template']);
+        Route::get('serial-imports', [Staff\SerialImportController::class, 'index']);
+        Route::post('serial-imports', [Staff\SerialImportController::class, 'store']);
+        Route::post('serial-imports/{serialImport}/apply', [Staff\SerialImportController::class, 'apply']);
+        Route::post('serial-imports/{serialImport}/rollback', [Staff\SerialImportController::class, 'rollback']);
+        Route::patch('serials/{serial}', [Staff\SerialController::class, 'update']);
+
         Route::apiResource('problem-categories', Staff\ProblemCategoryController::class)->except('index')->parameters(['problem-categories' => 'problemCategory']);
     });
 
@@ -53,5 +67,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware('staff')->group(function () {
         Route::get('service-centers', [Staff\ServiceCenterController::class, 'index']);
         Route::get('problem-categories', [Staff\ProblemCategoryController::class, 'index']);
+        Route::get('models', [Staff\ProductModelController::class, 'index']);
     });
 });
