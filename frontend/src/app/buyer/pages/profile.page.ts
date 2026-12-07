@@ -129,7 +129,7 @@ export class ProfilePage implements OnInit {
     }).subscribe((ok) => {
       if (!ok) return;
       this.busy.set(true);
-      this.http.delete(`${API}/buyer/me`).subscribe({
+      this.http.delete(`${API}/buyer/me`, { body: { confirm: 'ELIMINAR' } }).subscribe({
         next: () => { this.notify.ok('Tu cuenta fue eliminada'); this.auth.logout(false); },
         error: (e) => { this.busy.set(false); this.notify.error(e); },
       });

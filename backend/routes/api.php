@@ -27,6 +27,8 @@ Route::prefix('v1')->group(function () {
             Route::post('auth/logout', [Buyer\AuthController::class, 'logout']);
             Route::get('me', [Buyer\ProfileController::class, 'show']);
             Route::put('me', [Buyer\ProfileController::class, 'update']);
+            Route::post('me/export', [Buyer\ProfileController::class, 'export']);
+            Route::delete('me', [Buyer\ProfileController::class, 'destroy']);
             Route::get('warranties', [Buyer\WarrantyController::class, 'index']);
             Route::post('warranties', [Buyer\WarrantyController::class, 'store']);
             Route::get('warranties/{id}', [Buyer\WarrantyController::class, 'show'])->whereNumber('id');
@@ -88,6 +90,9 @@ Route::prefix('v1')->group(function () {
         Route::post('warranties/{warranty}/void', [Staff\WarrantyController::class, 'void']);
         Route::post('warranties/{warranty}/extensions', [Staff\WarrantyController::class, 'addExtension']);
         Route::get('recalls', [Staff\RecallController::class, 'index']);
+        Route::get('dashboard', Staff\DashboardController::class);
+        Route::get('buyers', [Staff\BuyerController::class, 'index']);
+        Route::get('buyers/{buyer}', [Staff\BuyerController::class, 'show'])->whereNumber('buyer');
         Route::get('recalls/{recall}', [Staff\RecallController::class, 'show']);
         Route::get('recalls/{recall}/preview', [Staff\RecallController::class, 'preview']);
         Route::get('recalls/{recall}/notices', [Staff\RecallController::class, 'notices']);
@@ -95,6 +100,7 @@ Route::prefix('v1')->group(function () {
 
     // Recalls: only the owner creates, publishes, closes and marks notices resolved.
     Route::middleware('staff:owner')->group(function () {
+        Route::get('buyers/export', [Staff\BuyerController::class, 'export']);
         Route::post('recalls', [Staff\RecallController::class, 'store']);
         Route::put('recalls/{recall}', [Staff\RecallController::class, 'update']);
         Route::delete('recalls/{recall}', [Staff\RecallController::class, 'destroy']);

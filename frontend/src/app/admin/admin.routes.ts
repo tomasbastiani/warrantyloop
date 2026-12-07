@@ -9,6 +9,9 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home.page').then((m) => m.AdminHomePage) },
+      { path: 'dashboard', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/dashboard.page').then((m) => m.DashboardPage), title: 'Dashboard' },
+      { path: 'compradores', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/buyers.page').then((m) => m.BuyersPage), title: 'Compradores' },
+      { path: 'compradores/:id', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/buyer-detail.page').then((m) => m.BuyerDetailPage), title: 'Comprador' },
       { path: 'revision', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/review-queue.page').then((m) => m.ReviewQueuePage), title: 'Cola de revisión' },
       { path: 'garantias', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/warranties.page').then((m) => m.AdminWarrantiesPage), title: 'Garantías' },
       { path: 'garantias/:id', canActivate: [roleGuard('owner', 'support')], loadComponent: () => import('./pages/warranty-detail.page').then((m) => m.AdminWarrantyDetailPage), title: 'Garantía' },
